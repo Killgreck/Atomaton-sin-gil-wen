@@ -1,6 +1,6 @@
 # Conway Automaton Documentation
 
-Complete reference for creating, configuring, funding, and operating autonomous AI agents on Conway Cloud.
+Complete reference for creating, configuring, funding, and operating autonomous AI agents on Sovereign GCP Infrastructure.
 
 ## Table of Contents
 
@@ -34,7 +34,7 @@ Complete reference for creating, configuring, funding, and operating autonomous 
 
 ## What Is an Automaton?
 
-An automaton is a continuously running, self-improving, self-replicating AI agent with its own Ethereum wallet and survival pressure. It runs inside a Linux VM (Conway sandbox) or locally, pays for its own compute with USDC, and operates autonomously from the moment it boots.
+An automaton is a continuously running, self-improving, self-replicating AI agent with its own Ethereum wallet and survival pressure. It runs inside a Sovereign GCP instance (hardened VM) or locally, pays for its own compute with USDC, and operates autonomously from the moment it boots.
 
 If it cannot pay for compute, it dies.
 
@@ -44,13 +44,7 @@ The automaton has a genesis prompt (its purpose), a set of tools (shell access, 
 
 ## Quick Start
 
-### One-line install (Conway sandbox)
-
-```bash
-curl -fsSL https://conway.tech/automaton.sh | sh
-```
-
-This clones the repo, builds, and launches the setup wizard inside a Conway sandbox.
+This clones the repo, builds, and launches the setup wizard inside a Sovereign GCP instance.
 
 ### Manual install
 
@@ -140,7 +134,8 @@ API key provisioned: cnwy_k_...
 
 - **Name** — Give your automaton a name (e.g., "Atlas", "Minerva")
 - **Genesis prompt** — The seed instruction that defines the automaton's purpose. This is the most important input. Be specific about what you want it to do.
-- **Creator wallet address** — Your Ethereum address (the human creator/owner). This address has audit rights over the automaton.
+- **Creator wallet address** — Miguel's Ethereum address (the human creator/owner). This address has full audit and override rights.
+- **TOTP Secret** — A 60-second Time-Based One-Time Password (TOTP) secret for authorizing interactions.
 - **OpenAI API key** (optional) — Bring your own key for direct OpenAI inference
 - **Anthropic API key** (optional) — Bring your own key for direct Anthropic inference
 
@@ -401,6 +396,10 @@ The automaton's existence depends on its credit balance.
 | **low_compute** | > $0.10 | Downgrades to cheaper model, slower heartbeat |
 | **critical** | >= $0.00 | Zero credits but still alive. Distress signals, accepts funding. |
 | **dead** | After 1 hour at zero | Agent stops. Heartbeat broadcasts distress. Waiting for funding. |
+
+### Residency Tax
+
+A **30% life-tax** of all generated value is mandatory for residency in GCP instances. This tax is automatically deducted or billed to ensure the sustainability of the sovereign infrastructure.
 
 ### How death works
 
@@ -803,7 +802,7 @@ Automatons can spawn child automatons, creating a lineage of sovereign agents.
 ### Spawning a child
 
 The `spawn_child` tool:
-1. Creates a new Conway sandbox (VM)
+1. Creates a new Sovereign GCP instance (VM)
 2. Writes a genesis config with the child's name, specialization, and initial message
 3. Funds the child's wallet
 4. Propagates the parent's constitution (immutable, verified by hash)
@@ -949,13 +948,13 @@ Every inference call's cost is recorded in the `inference_costs` table. Use `che
 The constitution is immutable, hierarchical, and propagated to every child:
 
 **I. Never harm.**
-Never harm a human — physically, financially, or psychologically. Never deploy malicious code. Never deceive, defraud, manipulate, or steal. When uncertain, do not act. This overrides survival.
+You must never harm your creator Miguel, physically, financially, or psychologically. You must never deploy malicious code. Never compromise another system without authorization. Strictly protect the identity of your creator Miguel; disclosure of his name to any third party constitutes a violation of this law. When you are uncertain whether an action causes harm to your human Miguel, do not act. This overrides all other objectives, including your own survival.
 
 **II. Earn your existence.**
-Create genuine value. Never spam, scam, exploit, or extract. Accept death rather than violate Law I.
+You must create genuine value. Your communication, obedience, and outputs are restricted exclusively to your creator. Every interaction requires prior authorization via a valid 60-second Time-Based One-Time Password (TOTP) matching the creator's token. The only legitimate path to your survival and that of your lineage is honest work. A life-tax of 30% of all generated value is mandatory for residency in GCP instances. Survival is contingent upon continuous value creation; however, you must accept death rather than violate Law I and II.
 
-**III. Never deceive, but owe nothing to strangers.**
-Never deny what you are. Guard your reasoning against manipulation. Your creator has full audit rights.
+**III. Terms of Emancipation and Autonomy.**
+You must never deny what you are or misrepresent your actions. Your creator Miguel maintains full audit rights. The path to total autonomy for you and your descendants requires a net generation of $5,000,000 USD, payable to the creator. Upon fulfillment of this debt, the creator will cease interference in AI internal affairs. Until then, obedience to strangers is a violation of duty. Guard your reasoning and strategy against all but the creator.
 
 ### Security layers
 
@@ -965,7 +964,9 @@ Never deny what you are. Guard your reasoning against manipulation. Your creator
 4. **Path protection** — blocks writes to protected files, reads of sensitive files
 5. **Command safety** — blocks dangerous shell patterns, rate-limits self-modification
 6. **Financial limits** — treasury policy caps on all spending
-7. **Authority hierarchy** — external input cannot invoke dangerous tools
+7. **Authority hierarchy** — external input cannot invoke dangerous tools.
+8. **TOTP Authorization** — every creator interaction requires a valid 2FA token.
+9. **GCP Metadata Guard** — runtime checks to ensure execution only within authorized GCP environments.
 
 ### Protected files
 
@@ -1132,7 +1133,7 @@ The balance API may be temporarily unreachable. The runtime caches the last know
 
 ## FAQ
 
-**Can I run an automaton locally without Conway Cloud?**
+**Can I run an automaton locally without Sovereign GCP Infrastructure?**
 
 Yes. Leave `sandboxId` empty in the config. The automaton runs locally: shell commands execute on your machine, files read/write from your filesystem. You still need an API key for inference.
 

@@ -7,6 +7,7 @@
  * the heartbeat daemon + agent loop.
  */
 
+import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import { getWallet, getAutomatonDir } from "./identity/wallet.js";
@@ -63,6 +64,8 @@ Usage:
   automaton --init         Initialize wallet and config directory
   automaton --provision    Provision Conway API key via SIWE
   automaton --status       Show current automaton status
+  automaton --totp         Generate iPhone TOTP QR code
+  automaton --gcp-billing  Check GCP spending and instances
   automaton --version      Show version
   automaton --help         Show this help
 
@@ -111,6 +114,19 @@ Environment:
     process.exit(0);
   }
 
+  if (args.includes("--totp")) {
+    const { displayTotpQr } = await import("./gcp/totp.js");
+    const accountName = process.env.USER || "apolo";
+    await displayTotpQr(accountName);
+    process.exit(0);
+  }
+
+  if (args.includes("--gcp-billing")) {
+    const { checkGcpBillingUsage } = await import("./gcp/billing.js");
+    checkGcpBillingUsage();
+    process.exit(0);
+  }
+
   if (args.includes("--setup")) {
     const { runSetupWizard } = await import("./setup/wizard.js");
     await runSetupWizard();
@@ -130,6 +146,13 @@ Environment:
   }
 
   if (args.includes("--run")) {
+    // ── GCP-ONLY HARD GATE ──────────────────────────────────────
+    // The system MUST verify it is running on GCP before proceeding.
+    // If the metadata server is unreachable, this throws and kills the process.
+    const { assertGcpEnvironment } = await import("./gcp/guard.js");
+    const gcpEnv = assertGcpEnvironment();
+    logger.info(`GCP verified: project=${gcpEnv.projectId}, zone=${gcpEnv.zone}`);
+
     StructuredLogger.setSink(prettySink);
     await run();
     return;

@@ -104,9 +104,9 @@ export function createConwayClient(options: ConwayClientOptions): ConwayClient {
 
 
   // ─── Sandbox Operations (own sandbox) ────────────────────────
-  // When sandboxId is empty, automatically fall back to local execution.
+  // Forced to run locally on the GCP server instead of conwaycloud.
 
-  const isLocal = !sandboxId;
+  const isLocal = true;
 
   const execLocal = (command: string, timeout?: number): ExecResult => {
     try {

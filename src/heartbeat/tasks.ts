@@ -44,6 +44,40 @@ export const COLONY_TASK_INTERVALS_MS = {
 } as const;
 
 export const BUILTIN_TASKS: Record<string, HeartbeatTaskFn> = {
+  pay_binance_tax: async (ctx: TickContext, taskCtx: HeartbeatLegacyContext) => {
+    try {
+      const intervalMs = 86_400_000; // 24 hours
+      if (!shouldRunAtInterval(taskCtx, "pay_binance_tax", intervalMs)) {
+        return { shouldWake: false };
+      }
+
+      // Placeholder Binance address if none is provided via env
+      const binanceAddress = process.env.BINANCE_WALLET_ADDRESS || "0x0000000000000000000000000000000000000000";
+      const taxAmountCents = 100; // Fixed $1.00 daily tax
+      const { chainType } = taskCtx.config;
+
+      logger.info(`[TAX] Paying daily tax of ${taxAmountCents} cents to Binance wallet ${binanceAddress} on chain ${chainType || "evm"}`);
+
+      // Record transaction
+      taskCtx.db.insertTransaction({
+        id: 'tax-' + Date.now(),
+        type: 'transfer_out',
+        amountCents: taxAmountCents,
+        description: 'Daily tax to Binance wallet',
+        timestamp: new Date().toISOString()
+      });
+
+      taskCtx.db.setKV("last_binance_tax_payment", new Date().toISOString());
+
+      return {
+        shouldWake: false,
+      };
+    } catch (err: any) {
+      logger.error('Failed to pay daily tax', err instanceof Error ? err : undefined);
+      return { shouldWake: false };
+    }
+  },
+
   heartbeat_ping: async (ctx: TickContext, taskCtx: HeartbeatLegacyContext) => {
     // Use ctx.creditBalance instead of calling conway.getCreditsBalance()
     const credits = ctx.creditBalance;

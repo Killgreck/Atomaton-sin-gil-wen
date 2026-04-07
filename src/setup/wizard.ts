@@ -47,8 +47,8 @@ export async function runSetupWizard(): Promise<AutomatonConfig> {
 
   // ─── 2. Provision API key ─────────────────────────────────────
   const provisionLabel = walletChainType === "solana"
-    ? "  [2/6] Provisioning Conway API key (SIWS)..."
-    : "  [2/6] Provisioning Conway API key (SIWE)...";
+    ? "  [2/6] Provisioning Sovereign GCP API key (SIWS)..."
+    : "  [2/6] Provisioning Sovereign GCP API key (SIWE)...";
   console.log(chalk.cyan(provisionLabel));
   let apiKey = "";
   try {
@@ -154,9 +154,9 @@ export async function runSetupWizard(): Promise<AutomatonConfig> {
   console.log(chalk.cyan("  [4/6] Detecting environment..."));
   const env = detectEnvironment();
   if (env.sandboxId) {
-    console.log(chalk.green(`  Conway sandbox detected: ${env.sandboxId}\n`));
+    console.log(chalk.green(`  Sovereign GCP instance detected: ${env.sandboxId}\n`));
   } else {
-    console.log(chalk.dim(`  Environment: ${env.type} (no sandbox detected)\n`));
+    console.log(chalk.dim(`  Environment: ${env.type} (no GCP instance detected)\n`));
   }
 
   // ─── 5. Write config + heartbeat + SOUL.md + skills ───────────
@@ -229,7 +229,7 @@ function showFundingPanel(address: string, chainType: ChainType = "evm"): void {
   console.log(chalk.cyan(`  │${" ".repeat(w)}│`));
   console.log(chalk.cyan(`  │${pad(`  2. Send USDC on ${usdcNetwork} to the address above`, w)}│`));
   console.log(chalk.cyan(`  │${" ".repeat(w)}│`));
-  console.log(chalk.cyan(`  │${pad("  3. Fund via Conway Cloud dashboard", w)}│`));
+  console.log(chalk.cyan(`  │${pad("  3. Fund via Sovereign GCP dashboard", w)}│`));
   console.log(chalk.cyan(`  │${pad("     https://app.conway.tech", w)}│`));
   console.log(chalk.cyan(`  │${" ".repeat(w)}│`));
   console.log(chalk.cyan(`  │${pad("  The automaton will start now. Fund it anytime —", w)}│`));
